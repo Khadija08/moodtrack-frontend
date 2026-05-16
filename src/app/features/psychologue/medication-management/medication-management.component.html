@@ -1,0 +1,186 @@
+<div class="page-layout">
+
+      <!-- Sidebar -->
+    <app-sidebar activePage="medications" [nonLuesCount]="0">
+    </app-sidebar>
+
+  <!-- Main -->
+  <main class="page-main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <div class="header-tags">
+          <span class="tag-protocol">Active Protocol</span>
+          <span class="tag-id">
+            Patient ID: #{{ patientId.slice(-6) }}
+          </span>
+        </div>
+        <h1 class="page-title">Gestion des médicaments</h1>
+        <p class="page-sub">
+          Régimen de
+          <strong>{{ patient?.prenom }} {{ patient?.nom }}</strong>
+        </p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" (click)="goBack()">
+          <span class="material-symbols-outlined">arrow_back</span>
+          Retour au profil
+        </button>
+        <button class="btn-primary">
+          <span class="material-symbols-outlined">add</span>
+          Prescrire un médicament
+        </button>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div *ngIf="loading" class="loading-state">
+      <span class="material-symbols-outlined spin">refresh</span>
+      Chargement...
+    </div>
+
+    <div *ngIf="!loading">
+
+      <!-- Métriques row -->
+      <div class="metrics-grid">
+
+        <!-- Adhérence -->
+        <div class="glass-card adherence-card">
+          <div class="adherence-ring-wrap">
+            <svg viewBox="0 0 120 120" class="adherence-svg">
+              <circle cx="60" cy="60" r="52"
+                      fill="transparent"
+                      stroke="#cfe6f2"
+                      stroke-width="12"/>
+              <circle cx="60" cy="60" r="52"
+                      fill="transparent"
+                      [attr.stroke]="adherenceColor"
+                      stroke-width="12"
+                      stroke-linecap="round"
+                      [attr.stroke-dasharray]="circumference"
+                      [attr.stroke-dashoffset]="strokeOffset"/>
+            </svg>
+            <div class="adherence-value">
+              <span class="adherence-pct">{{ adherenceRate }}%</span>
+              <span class="adherence-sub">30 derniers jours</span>
+            </div>
+          </div>
+          <div class="adherence-info">
+            <h3 class="adherence-title">Adhérence globale</h3>
+            <p class="adherence-desc">
+              {{ adherenceRate >= 80
+                  ? 'Excellente cohérence — continuez ainsi.'
+                  : 'Des doses manquées ont été détectées.' }}
+            </p>
+            <div class="adherence-detail">
+              <span class="material-symbols-outlined"
+                    style="font-size:14px">info</span>
+              {{ missedDays }} doses manquées sur {{ checkins.length }} jours
+            </div>
+          </div>
+        </div>
+
+        <!-- Corrélation stabilité -->
+        <div class="glass-card correlation-card">
+          <h3 class="card-title">Corrélation Stabilité</h3>
+          <p class="card-sub">
+            Score de stabilité vs ajustements médicamenteux
+          </p>
+          <svg viewBox="0 0 300 80" class="correlation-svg">
+            <polyline
+              points="0,70 30,60 60,45 90,50 120,35 150,40 180,25 210,30 240,20 270,15 300,18"
+              fill="none" stroke="#4352a5"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline
+              points="0,70 30,60 60,45 90,50 120,35 150,40 180,25 210,30 240,20 270,15 300,18 300,80 0,80"
+              fill="#dee0ff" fill-opacity="0.3" stroke="none"/>
+          </svg>
+          <div class="correlation-insights">
+            <div class="insight-box">
+              <p class="insight-label">AI Insight</p>
+              <p class="insight-text">
+                Stabilité +22% après ajustement du 12 Oct.
+              </p>
+            </div>
+            <div class="insight-box">
+              <p class="insight-label">Observation</p>
+              <p class="insight-text">
+                Qualité du sommeil améliorée en parallèle.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Régimen actuel -->
+      <h2 class="section-title">Régimen actuel</h2>
+      <div class="meds-grid">
+        <div *ngFor="let med of medications" class="glass-card med-card">
+
+          <!-- Med header -->
+          <div class="med-header">
+            <div class="med-info">
+              <div class="med-icon">
+                <span class="material-symbols-outlined">medication</span>
+              </div>
+              <div>
+                <p class="med-name">{{ med.nom }}</p>
+                <p class="med-type">{{ med.type }}</p>
+              </div>
+            </div>
+            <span class="adherence-badge">{{ med.adherence }}% ADHÉRENCE</span>
+          </div>
+
+          <!-- Med details -->
+          <div class="med-details">
+            <div class="med-detail-box">
+              <p class="detail-label">Dosage</p>
+              <p class="detail-value">{{ med.dosage }}</p>
+            </div>
+            <div class="med-detail-box">
+              <p class="detail-label">Fréquence</p>
+              <p class="detail-value">{{ med.frequence }}</p>
+            </div>
+            <div class="med-detail-box">
+              <p class="detail-label">Moment</p>
+              <p class="detail-value">{{ med.moment }}</p>
+            </div>
+          </div>
+
+          <!-- Med actions -->
+          <div class="med-actions">
+            <button class="btn-outline" style="flex:1;justify-content:center">
+              <span class="material-symbols-outlined">edit</span> Ajuster
+            </button>
+            <button class="btn-stop" style="flex:1;justify-content:center">
+              <span class="material-symbols-outlined">stop_circle</span> Arrêter
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Résumé compliance -->
+      <div class="glass-card summary-card">
+        <h3 class="card-title">Résumé de compliance</h3>
+        <p class="summary-text">
+          La stabilité globale du patient a maintenu une trajectoire positive
+          sur 6 semaines consécutives. Le dosage SSRI actuel semble optimal.
+          Nous recommandons de maintenir le régimen actuel encore 4 semaines
+          avant d'envisager une réduction de la Quétiapine, les scores
+          d'hygiène du sommeil s'étant stabilisés.
+        </p>
+        <div class="summary-tags">
+          <span class="stag stag-green">Signes vitaux : Normal</span>
+          <span class="stag stag-green">Poids : Stable</span>
+          <span class="stag stag-gray">
+            Dernière session : {{ formatDate(checkins[0]?.createdAt) }}
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

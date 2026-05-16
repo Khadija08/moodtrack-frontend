@@ -1,1 +1,235 @@
 /* You can add global styles to this file, and also import other style files */
+/* ── Google Fonts ──────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+
+/* ── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design System — Serene Clinical Minimalism ────────────────── */
+:root {
+  --surface:                  #f3faff;
+  --surface-container-low:    #e6f6ff;
+  --surface-container:        #dbf1fe;
+  --surface-container-high:   #d5ecf8;
+  --surface-container-highest:#cfe6f2;
+  --on-surface:               #071e27;
+  --on-surface-variant:       #454651;
+  --outline:                  #767683;
+  --outline-variant:          #c6c5d3;
+  --primary:                  #4352a5;
+  --on-primary:               #ffffff;
+  --primary-container:        #5c6bc0;
+  --primary-fixed:            #dee0ff;
+  --primary-fixed-dim:        #bac3ff;
+  --on-primary-fixed:         #00105b;
+  --on-primary-fixed-variant: #2f3f92;
+  --secondary:                #006a62;
+  --on-secondary:             #ffffff;
+  --secondary-container:      #81f3e5;
+  --on-secondary-container:   #006f66;
+  --tertiary:                 #775200;
+  --tertiary-fixed:           #ffdeac;
+  --error:                    #ba1a1a;
+  --error-container:          #ffdad6;
+  --on-error-container:       #93000a;
+  --background:               #f3faff;
+  --on-background:            #071e27;
+
+  /* Typography */
+  --font-sans:   'Inter', sans-serif;
+  --font-display:'Manrope', sans-serif;
+
+  /* Spacing */
+  --margin-mobile:  16px;
+  --margin-desktop: 40px;
+  --gutter:         24px;
+  --stack-sm:       12px;
+  --stack-md:       24px;
+  --stack-lg:       48px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--on-surface);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Material Symbols ───────────────────────────────────────────── */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+/* ── Glass Card (composant signature) ───────────────────────────── */
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(20px);
+  border: 0.5px solid rgba(67, 82, 165, 0.1);
+  border-radius: 1.5rem;
+}
+
+/* ── Boutons ────────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px;
+  background: var(--primary); color: var(--on-primary);
+  border: none; border-radius: 12px;
+  font-family: var(--font-sans); font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s, transform .1s;
+}
+.btn-primary:hover   { opacity: .9; }
+.btn-primary:active  { transform: scale(.97); }
+.btn-primary:disabled{ opacity: .55; cursor: not-allowed; }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  background: none; color: var(--primary);
+  border: 1.5px solid var(--primary); border-radius: 12px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background .15s;
+}
+.btn-secondary:hover { background: var(--surface-container-low); }
+
+.btn-danger {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px;
+  background: var(--error); color: #fff;
+  border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+
+/* ── Input / Form ───────────────────────────────────────────────── */
+.form-input {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--outline-variant); border-radius: 12px;
+  font-family: var(--font-sans); font-size: 15px; color: var(--on-surface);
+  background: var(--surface-container-low);
+  outline: none; transition: border-color .15s;
+}
+.form-input:focus { border-color: var(--primary); }
+.form-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--on-surface-variant); text-transform: uppercase;
+  letter-spacing: .05em; margin-bottom: 6px;
+}
+
+/* ── Risk Badges ────────────────────────────────────────────────── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-stable   { background: #E1F5EE; color: #0F6E56; }
+.badge-attention{ background: #FAEEDA; color: #633806; }
+.badge-manie    { background: #FAEEDA; color: #633806; }
+.badge-critique { background: #FCEBEB; color: #791F1F; }
+.badge-depression{ background: #E6F1FB; color: #0C447C; }
+
+/* ── Navigation Sidebar ─────────────────────────────────────────── */
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: #fff; border-right: 0.5px solid rgba(67,82,165,.12);
+  display: flex; flex-direction: column; padding: 20px 0;
+  position: fixed; top: 0; left: 0; height: 100vh; z-index: 40;
+}
+.sidebar-brand { padding: 0 20px 24px; }
+.brand-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--primary); }
+.brand-sub  { font-size: 11px; color: var(--outline); text-transform: uppercase; letter-spacing: .06em; }
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; margin: 2px 10px;
+  border-radius: 10px; font-size: 14px; color: var(--on-surface-variant);
+  cursor: pointer; text-decoration: none; transition: all .15s;
+}
+.nav-link:hover, .nav-link.active {
+  background: var(--surface-container-low); color: var(--primary); font-weight: 500;
+}
+.nav-link .material-symbols-outlined { font-size: 20px; }
+.sidebar-main { flex: 1; padding: 0 0; overflow-y: auto; }
+.sidebar-footer {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; cursor: pointer;
+  border-top: 0.5px solid rgba(67,82,165,.1); margin-top: 8px;
+  transition: background .15s;
+}
+.sidebar-footer:hover { background: var(--surface-container-low); }
+
+/* ── Layout avec sidebar ────────────────────────────────────────── */
+.page-with-sidebar { display: flex; min-height: 100vh; }
+.page-content { margin-left: 220px; flex: 1; padding: 32px; overflow-y: auto; }
+
+/* ── Bottom Nav (patient mobile) ────────────────────────────────── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(243,250,255,.95); backdrop-filter: blur(16px);
+  border-top: 0.5px solid rgba(67,82,165,.15);
+  display: flex; justify-content: space-around; padding: 8px 0 14px;
+  z-index: 50;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 3px; font-size: 11px; font-weight: 500; color: var(--outline);
+  cursor: pointer; padding: 4px 20px; border-radius: 12px;
+  text-decoration: none; transition: color .15s;
+}
+.nav-item.active, .nav-item:hover { color: var(--primary); }
+.nav-item .material-symbols-outlined { font-size: 22px; }
+
+/* ── Header sticky ──────────────────────────────────────────────── */
+.app-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(243,250,255,.92); backdrop-filter: blur(16px);
+  border-bottom: 0.5px solid rgba(67,82,165,.12);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 16px; height: 56px;
+}
+
+/* ── Spinner ────────────────────────────────────────────────────── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Toggle switch ──────────────────────────────────────────────── */
+.toggle { position: relative; cursor: pointer; }
+.toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  display: inline-block; width: 48px; height: 28px;
+  background: var(--outline-variant); border-radius: 14px; transition: background .2s;
+}
+.toggle input:checked ~ .toggle-track { background: var(--primary); }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px;
+  background: #fff; border-radius: 50%; transition: transform .2s;
+}
+.toggle input:checked ~ .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+/* ── Avatar initiales ───────────────────────────────────────────── */
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--primary-fixed); color: var(--on-primary-fixed-variant);
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.avatar-lg {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--primary-fixed); color: var(--on-primary-fixed-variant);
+  font-size: 18px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--outline-variant); border-radius: 10px; }
+
+/* ── Utilities ──────────────────────────────────────────────────── */
+.text-primary    { color: var(--primary); }
+.text-muted      { color: var(--on-surface-variant); }
+.text-danger     { color: var(--error); }
+.font-display    { font-family: var(--font-display); }
+.section-title   { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--on-surface); }

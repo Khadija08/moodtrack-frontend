@@ -1,0 +1,297 @@
+<div class="page-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <span class="material-symbols-outlined">favorite</span>
+      </div>
+      <div>
+        <div class="brand-name">Aura</div>
+        <div class="brand-sub">Patient Space</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-link active">
+        <span class="material-symbols-outlined">home</span>
+        Accueil
+      </a>
+      <a class="nav-link" (click)="goJournal()">
+        <span class="material-symbols-outlined">menu_book</span>
+        Journal
+      </a>
+      <a class="nav-link" (click)="goHistory()">
+        <span class="material-symbols-outlined">history</span>
+        Historique
+      </a>
+    </nav>
+
+    <div class="sidebar-footer" (click)="logout()">
+      <div class="avatar">{{ user?.prenom?.[0] }}{{ user?.nom?.[0] }}</div>
+      <div>
+        <p class="user-name">{{ user?.prenom }} {{ user?.nom }}</p>
+        <p class="user-role">Patient</p>
+      </div>
+      <span class="material-symbols-outlined logout-icon">logout</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="page-main">
+
+    <!-- Greeting -->
+    <div class="greeting-section">
+      <div>
+        <p class="greeting-date">{{ todayLabel }}</p>
+        <h1 class="greeting-title">
+          Comment vous sentez-vous, {{ user?.prenom }} ?
+        </h1>
+        <p class="greeting-sub">
+          Votre sanctuaire de réflexion. Chaque détail nous aide
+          à mieux vous comprendre.
+        </p>
+      </div>
+      <div class="greeting-badge">
+        <span class="material-symbols-outlined" style="font-size:16px">
+          shield
+        </span>
+        Données sécurisées
+      </div>
+    </div>
+
+    <!-- Already checked in -->
+    <div *ngIf="alreadyCheckedIn" class="already-card">
+      <span class="material-symbols-outlined already-icon">task_alt</span>
+      <div>
+        <strong>Check-in déjà effectué aujourd'hui</strong>
+        <p>Revenez demain ou consultez votre
+          <span class="link" (click)="goHistory()">historique</span>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form *ngIf="!alreadyCheckedIn && !result"
+          (ngSubmit)="submit()"
+          class="checkin-grid">
+
+      <!-- Humeur -->
+      <div class="card card-full">
+        <div class="card-header">
+          <div class="card-icon mood-icon">
+            <span class="material-symbols-outlined">sentiment_satisfied</span>
+          </div>
+          <div>
+            <p class="card-title">Humeur actuelle</p>
+            <p class="card-sub">Comment vous sentez-vous émotionnellement ?</p>
+          </div>
+          <div class="mood-badge">{{ moodLabel }}</div>
+        </div>
+        <div class="mood-slider-wrap">
+          <span class="material-symbols-outlined mood-emoji">
+            sentiment_very_dissatisfied
+          </span>
+          <input type="range" min="1" max="10" step="1"
+                 [(ngModel)]="mood" name="mood"
+                 class="mood-slider">
+          <span class="material-symbols-outlined mood-emoji">
+            sentiment_very_satisfied
+          </span>
+        </div>
+        <div class="mood-ticks">
+          <span *ngFor="let n of [1,2,3,4,5,6,7,8,9,10]"
+                class="tick"
+                [class.tick-active]="n === mood">
+            {{ n }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Sommeil -->
+      <div class="card">
+        <div class="card-header-sm">
+          <div class="card-icon sleep-icon">
+            <span class="material-symbols-outlined">bedtime</span>
+          </div>
+          <p class="card-title">Sommeil</p>
+        </div>
+        <div class="sleep-row">
+          <input type="number" min="0" max="24" step="0.5"
+                 [(ngModel)]="sleep" name="sleep"
+                 class="sleep-input">
+          <span class="sleep-unit">heures</span>
+        </div>
+        <p class="hint" [class.hint-danger]="sleepHintDanger">
+          {{ sleepHint }}
+        </p>
+      </div>
+
+      <!-- Énergie -->
+      <div class="card">
+        <div class="card-header-sm">
+          <div class="card-icon energy-icon">
+            <span class="material-symbols-outlined">bolt</span>
+          </div>
+          <p class="card-title">Énergie</p>
+        </div>
+        <div class="energy-pills">
+          <button type="button" class="e-pill"
+                  [class.e-low]="energy === 'low'"
+                  (click)="energy = 'low'">
+            <span class="material-symbols-outlined">battery_1_bar</span>
+            Faible
+          </button>
+          <button type="button" class="e-pill"
+                  [class.e-steady]="energy === 'steady'"
+                  (click)="energy = 'steady'">
+            <span class="material-symbols-outlined">battery_3_bar</span>
+            Stable
+          </button>
+          <button type="button" class="e-pill"
+                  [class.e-high]="energy === 'high'"
+                  (click)="energy = 'high'">
+            <span class="material-symbols-outlined">battery_full</span>
+            Élevée
+          </button>
+        </div>
+      </div>
+
+      <!-- État émotionnel -->
+      <div class="card card-full">
+        <div class="card-header">
+          <div class="card-icon emotion-icon">
+            <span class="material-symbols-outlined">favorite</span>
+          </div>
+          <div>
+            <p class="card-title">État émotionnel</p>
+            <p class="card-sub">Sélectionnez tout ce qui s'applique</p>
+          </div>
+        </div>
+        <div class="emotions-grid">
+          <button type="button"
+                  *ngFor="let e of emotions"
+                  class="emotion-chip"
+                  [class.chip-selected]="selectedEmotions.includes(e.label)"
+                  (click)="toggleEmotion(e.label)">
+            <span class="material-symbols-outlined">{{ e.icon }}</span>
+            {{ e.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Idées noires -->
+      <div class="card" [class.card-alert]="negativeThoughts">
+        <div class="toggle-row">
+          <div class="card-icon alert-icon">
+            <span class="material-symbols-outlined">warning</span>
+          </div>
+          <div style="flex:1">
+            <p class="card-title">Idées noires</p>
+            <p class="hint">
+              Avez-vous des pensées négatives intenses aujourd'hui ?
+            </p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox"
+                   [(ngModel)]="negativeThoughts"
+                   name="negativeThoughts">
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+        <div *ngIf="negativeThoughts" class="warning-banner">
+          <span class="material-symbols-outlined" style="font-size:18px">
+            emergency
+          </span>
+          Votre psychologue sera automatiquement alerté.
+        </div>
+      </div>
+
+      <!-- Médicaments -->
+      <div class="card">
+        <div class="toggle-row">
+          <div class="card-icon med-icon">
+            <span class="material-symbols-outlined">medication</span>
+          </div>
+          <div style="flex:1">
+            <p class="card-title">Médicaments pris</p>
+            <p class="hint">
+              Avez-vous pris vos médicaments aujourd'hui ?
+            </p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox"
+                   [(ngModel)]="medicationTaken"
+                   name="medicationTaken">
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+        <input *ngIf="!medicationTaken"
+               type="text"
+               [(ngModel)]="medicationNote"
+               name="medicationNote"
+               class="note-input"
+               placeholder="Raison (optionnel)...">
+      </div>
+
+      <!-- Submit -->
+      <div class="card card-full submit-card">
+        <button type="submit" class="submit-btn" [disabled]="loading">
+          <span *ngIf="loading" class="spinner"></span>
+          <span *ngIf="!loading" class="material-symbols-outlined">
+            check_circle
+          </span>
+          {{ loading ? 'Analyse en cours...' : 'Enregistrer le check-in' }}
+        </button>
+      </div>
+
+    </form>
+
+    <!-- Résultat -->
+    <div *ngIf="result" class="result-section">
+      <div class="result-card" [class]="resultClass">
+        <span class="material-symbols-outlined result-icon">
+          {{ result.finalRiskLevel === 0 ? 'check_circle'
+             : result.maniaAlert ? 'bolt' : 'warning' }}
+        </span>
+        <h2 class="result-title">{{ resultTitle }}</h2>
+        <p class="result-desc">{{ result.stateDescription }}</p>
+        <div *ngIf="result.needsAlert" class="alert-pill">
+          <span class="material-symbols-outlined" style="font-size:16px">
+            notifications_active
+          </span>
+          Votre psychologue a été alerté
+        </div>
+      </div>
+
+      <div *ngIf="result.riskSignals?.length" class="signals-card">
+        <p class="signals-title">Signaux détectés</p>
+        <div *ngFor="let s of result.riskSignals" class="signal signal-risk">
+          <span class="material-symbols-outlined" style="font-size:14px">error</span>
+          {{ s }}
+        </div>
+      </div>
+
+      <div *ngIf="result.protectiveSignals?.length" class="signals-card">
+        <p class="signals-title">Signaux protecteurs</p>
+        <div *ngFor="let s of result.protectiveSignals"
+             class="signal signal-protect">
+          <span class="material-symbols-outlined" style="font-size:14px">
+            check_circle
+          </span>
+          {{ s }}
+        </div>
+      </div>
+
+      <button class="btn-outline" (click)="goHistory()">
+        <span class="material-symbols-outlined">history</span>
+        Voir l'historique
+      </button>
+    </div>
+
+  </main>
+</div>

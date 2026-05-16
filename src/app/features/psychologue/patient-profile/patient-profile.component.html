@@ -1,0 +1,291 @@
+<div class="page-layout">
+
+  <app-sidebar activePage="patients" [nonLuesCount]="0"></app-sidebar>
+
+  <main class="page-main">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <span (click)="goPatients()">Patients</span>
+      <span class="material-symbols-outlined">chevron_right</span>
+      <span class="bc-active">{{ patient?.prenom }} {{ patient?.nom }}</span>
+    </div>
+
+    <!-- Loader -->
+    <div *ngIf="loading" class="loading-state">
+      <span class="material-symbols-outlined spin">refresh</span>
+      Chargement...
+    </div>
+
+    <div *ngIf="!loading && patient">
+
+      <!-- Header patient -->
+      <div class="profile-header-grid">
+        <div class="glass-card profile-card">
+          <div class="profile-info">
+            <div class="avatar-lg">{{ patientInitiales }}</div>
+            <div class="profile-details">
+              <h2 class="profile-name">
+                {{ patient.prenom }} {{ patient.nom }}
+              </h2>
+              <div class="profile-tags">
+                <span class="tag tag-blue">Trouble bipolaire</span>
+                <span class="tag tag-green">Suivi actif</span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn-outline">
+              <span class="material-symbols-outlined">chat</span>
+              Contacter
+            </button>
+            <button class="btn-danger">
+              <span class="material-symbols-outlined">bolt</span>
+              Session urgence
+            </button>
+          </div>
+        </div>
+
+        <!-- Score stabilité -->
+        <div class="glass-card score-card">
+          <p class="score-label">Score clinique</p>
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 120 120" class="score-svg">
+              <circle cx="60" cy="60" r="52"
+                      fill="transparent" stroke="#cfe6f2" stroke-width="10"/>
+              <circle cx="60" cy="60" r="52"
+                      fill="transparent" stroke="#4352a5" stroke-width="10"
+                      stroke-linecap="round"
+                      [attr.stroke-dasharray]="circumference"
+                      [attr.stroke-dashoffset]="strokeOffset"/>
+            </svg>
+            <div class="score-value">{{ stabilityScore }}</div>
+          </div>
+          <p class="score-trend">+12% depuis dernière session</p>
+        </div>
+      </div>
+
+      <!-- Métriques -->
+      <div class="metrics-grid">
+
+        <!-- Humeur 7j -->
+        <div class="glass-card metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Humeur — 7 jours</span>
+            <span class="metric-avg">moy. {{ avgMood }}</span>
+          </div>
+          <div class="mood-bars">
+            <div *ngFor="let c of last7; let i = index" class="mood-bar-col">
+              <div class="mood-bar"
+                   [style.height]="getMoodHeight(c)"
+                   [style.background]="getMoodColor(c)">
+              </div>
+              <span class="mood-day">{{ getDayLabel(i) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sommeil -->
+        <div class="glass-card metric-card">
+          <span class="metric-title">Sommeil moyen</span>
+          <div class="sleep-display">
+            <span class="material-symbols-outlined sleep-icon">bedtime</span>
+            <div>
+              <p class="sleep-value">{{ avgSleep }}</p>
+              <p class="sleep-sub">Qualité estimée</p>
+            </div>
+          </div>
+          <p *ngIf="checkins[0]?.journalText" class="journal-preview">
+            "{{ checkins[0]?.journalText?.slice(0, 50) }}..."
+          </p>
+        </div>
+
+        <!-- Énergie -->
+        <div class="glass-card metric-card">
+          <span class="metric-title">Énergie</span>
+          <div class="energy-row">
+            <span>Pic matin</span>
+            <div class="energy-bar-wrap">
+              <div class="energy-bar" style="width:92%;background:#EF9F27"></div>
+            </div>
+            <span class="energy-pct">92%</span>
+          </div>
+          <div class="energy-row" style="margin-top:10px">
+            <span>Baisse soir</span>
+            <div class="energy-bar-wrap">
+              <div class="energy-bar" style="width:24%;background:#EF9F27"></div>
+            </div>
+            <span class="energy-pct">24%</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- NLP Sentiment Analysis -->
+      <div class="glass-card nlp-card">
+        <div class="nlp-header">
+          <div class="nlp-title-row">
+            <span class="material-symbols-outlined" style="color:#4352a5">
+              psychology
+            </span>
+            <h3 class="nlp-title">AI Journal Sentiment Analysis</h3>
+          </div>
+          <div class="nlp-badge">
+            <span class="nlp-dot"></span>
+            Real-time NLP Active
+          </div>
+        </div>
+
+        <div *ngIf="checkins.length" class="nlp-grid">
+          <!-- Risk factors -->
+          <div>
+            <p class="nlp-section-label">Risk Factor Confidence</p>
+            <div *ngFor="let s of riskSignals" class="risk-row">
+              <div class="risk-row-header">
+                <span class="risk-label">{{ s.label }}</span>
+                <span class="risk-pct" [style.color]="s.color">
+                  {{ s.value }}%
+                </span>
+              </div>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar"
+                     [style.width.%]="s.value"
+                     [style.background]="s.color">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alertes -->
+          <div>
+            <div class="alerts-header">
+              <p class="nlp-section-label">Alertes cliniques</p>
+              <span *ngIf="alertes.length" class="alerts-badge">
+                {{ alertes.length }} DETECTED
+              </span>
+            </div>
+            <div *ngFor="let a of alertes.slice(0, 3)" class="alert-item">
+              <p class="alert-type"
+                 [style.color]="a.level==='urgence' ? '#E24B4A' : '#454651'">
+                {{ alerteLabel(a.type) }}
+              </p>
+              <p class="alert-msg">{{ a.message?.slice(0, 80) }}</p>
+            </div>
+            <div *ngIf="!alertes.length" class="no-alert">
+              <span class="material-symbols-outlined"
+                    style="color:#1D9E75;font-size:28px;display:block;margin-bottom:6px">
+                shield
+              </span>
+              Aucune alerte active
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!checkins.length" class="no-data">
+          Aucune donnée disponible pour ce patient.
+        </div>
+      </div>
+
+      <!-- ── Prédiction Rechute ─────────────────────────── -->
+      <div class="glass-card relapse-card" *ngIf="relapseData">
+        <div class="relapse-header">
+          <div class="relapse-title-row">
+            <span class="material-symbols-outlined" style="color:#4352a5">
+              trending_down
+            </span>
+            <h3 class="relapse-title">Prédiction de Rechute — Modèle 3</h3>
+          </div>
+          <span class="relapse-horizon">
+            Horizon : {{ relapseData.horizon }}
+          </span>
+        </div>
+
+        <!-- Insufficient data -->
+        <div *ngIf="relapseData.risk === 'insufficient_data'"
+             class="no-data-relapse">
+          <span class="material-symbols-outlined">info</span>
+          Données insuffisantes — le patient doit faire plus de check-ins.
+        </div>
+
+        <div *ngIf="relapseData.risk !== 'insufficient_data'">
+
+          <!-- Jauge probabilité -->
+          <div class="gauge-section">
+            <div class="gauge-header">
+              <span class="gauge-label">Probabilité de rechute</span>
+              <span class="gauge-value" [style.color]="relapseColor">
+                {{ relapseData.probability }}%
+              </span>
+            </div>
+            <div class="gauge-bar-wrap">
+              <div class="gauge-bar"
+                   [style.width.%]="relapseData.probability"
+                   [style.background]="relapseColor">
+              </div>
+            </div>
+            <div class="gauge-labels">
+              <span>Faible</span>
+              <span>Modéré</span>
+              <span>Élevé</span>
+            </div>
+          </div>
+
+          <!-- Niveau risque -->
+          <div class="relapse-risk-badge"
+               [style.background]="relapseData.risk === 'high' ? '#FCEBEB' :
+                                   relapseData.risk === 'moderate' ? '#FAEEDA' : '#E1F5EE'"
+               [style.color]="relapseColor">
+            <span class="material-symbols-outlined" style="font-size:18px">
+              {{ relapseData.risk === 'high' ? 'warning' :
+                 relapseData.risk === 'moderate' ? 'info' : 'check_circle' }}
+            </span>
+            Risque
+            {{ relapseData.risk === 'high' ? 'ÉLEVÉ' :
+               relapseData.risk === 'moderate' ? 'MODÉRÉ' : 'FAIBLE' }}
+          </div>
+
+          <!-- Type épisode -->
+          <div class="episode-type"
+               *ngIf="relapseData.episode_type && relapseData.episode_type !== 'unknown'">
+            <span class="material-symbols-outlined">
+              {{ relapseData.episode_type === 'manic' ? 'bolt' : 'cloud' }}
+            </span>
+            Épisode probable :
+            <strong>
+              {{ relapseData.episode_type === 'manic' ? 'Maniaque' : 'Dépressif' }}
+            </strong>
+          </div>
+
+          <!-- Signaux -->
+          <div *ngIf="relapseData.signals?.length" class="relapse-signals">
+            <p class="signals-label">Signaux cliniques détectés</p>
+            <div *ngFor="let s of relapseData.signals" class="relapse-signal">
+              <span class="material-symbols-outlined" style="font-size:14px;color:#E24B4A">
+                warning
+              </span>
+              {{ s }}
+            </div>
+          </div>
+
+          <!-- Aucun signal -->
+          <div *ngIf="!relapseData.signals?.length" class="no-signal">
+            <span class="material-symbols-outlined" style="color:#1D9E75">
+              check_circle
+            </span>
+            Aucun signal de rechute détecté sur les 7 derniers jours.
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bouton médicaments -->
+      <div class="meds-btn-row">
+        <button class="btn-outline" (click)="goMedications()">
+          <span class="material-symbols-outlined">medication</span>
+          Gestion des médicaments
+        </button>
+      </div>
+
+    </div>
+  </main>
+</div>

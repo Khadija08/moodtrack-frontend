@@ -1,0 +1,192 @@
+
+  <div class="page-layout">
+  <app-sidebar
+    activePage="patients"
+    [nonLuesCount]="0">
+  </app-sidebar>
+
+  <!-- Main -->
+  <main class="page-main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Patient Registry</h1>
+        <p class="page-sub">
+          {{ patients.length }} parcours cliniques actifs en temps réel.
+        </p>
+      </div>
+      <div class="header-actions">
+        <div class="search-wrapper">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input type="text" [(ngModel)]="search"
+                 placeholder="Rechercher un patient..."
+                 class="search-input">
+        </div>
+        <button class="btn-primary" (click)="showAdd = true">
+          <span class="material-symbols-outlined">person_add</span>
+          Nouveau patient
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-row">
+      <button class="filter-btn"
+              [class.active-all]="filterRisk === 'all'"
+              (click)="filterRisk = 'all'">Tous</button>
+      <button class="filter-btn"
+              [class.active-stable]="filterRisk === 'stable'"
+              (click)="filterRisk = 'stable'">Stables</button>
+      <button class="filter-btn"
+              [class.active-dep]="filterRisk === 'depressive'"
+              (click)="filterRisk = 'depressive'">Risque dépressif</button>
+      <button class="filter-btn"
+              [class.active-manic]="filterRisk === 'manic'"
+              (click)="filterRisk = 'manic'">Risque maniaque</button>
+      <button class="filter-btn"
+              [class.active-suicide]="filterRisk === 'suicide'"
+              (click)="filterRisk = 'suicide'">
+        <span class="material-symbols-outlined"
+              style="font-size:14px">priority_high</span>
+        Risque suicidaire
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <table class="patients-table">
+        <thead>
+          <tr>
+            <th>Nom du patient</th>
+            <th>Statut & Risque</th>
+            <th>État émotionnel</th>
+            <th>Rechute Prob.</th>
+            <th style="text-align:center">Sommeil</th>
+            <th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- Loader -->
+          <tr *ngIf="loading">
+            <td colspan="6" class="loading-cell">
+              <span class="material-symbols-outlined spin">refresh</span>
+              Chargement...
+            </td>
+          </tr>
+
+          <!-- Patients -->
+          <tr *ngFor="let p of filtered"
+              class="patient-tr"
+              (click)="openPatient(p.id)">
+
+            <td class="td-patient">
+              <div class="patient-info">
+                <div class="avatar">{{ p.prenom?.[0] }}{{ p.nom?.[0] }}</div>
+                <div>
+                  <p class="p-name">{{ p.prenom }} {{ p.nom }}</p>
+                  <p class="p-sub">Dernier : {{ formatDate(p.lastCheckin) }}</p>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="risk-badge" [style]="riskBadgeStyle(p)">
+                {{ riskLabel(p) }}
+              </span>
+            </td>
+
+            <td class="td-emotion">
+              {{ p.primaryState || '—' }}
+            </td>
+
+            <td class="td-relapse">
+              <div class="relapse-bar-wrap">
+                <div class="relapse-bar"
+                     [style.width.%]="relapseProb(p)"
+                     [style.background]="relapseProb(p) > 60 ? '#E24B4A' : '#378ADD'">
+                </div>
+              </div>
+              <span class="relapse-pct">{{ relapseProb(p) }}%</span>
+            </td>
+
+            <td style="text-align:center">
+              <span [style.color]="p.sleep < 4 ? '#E24B4A' : '#071e27'"
+                    style="font-size:14px;font-weight:600">
+                {{ p.sleep ? p.sleep + 'h' : '—' }}
+              </span>
+            </td>
+
+            <td style="text-align:right">
+              <button class="action-btn"
+                      (click)="openPatient(p.id); $event.stopPropagation()">
+                <span class="material-symbols-outlined">bar_chart</span>
+              </button>
+              <button class="action-btn">
+                <span class="material-symbols-outlined">more_vert</span>
+              </button>
+            </td>
+          </tr>
+
+          <!-- Empty -->
+          <tr *ngIf="!loading && !filtered.length">
+            <td colspan="6" class="empty-cell">
+              <span class="material-symbols-outlined">search_off</span>
+              <p>Aucun patient trouvé</p>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+      <!-- Footer table — corrigé sans arrow functions -->
+      <div class="table-footer">
+        <span>{{ filtered.length }} / {{ patients.length }} patients</span>
+        <div class="footer-stats">
+          <div class="footer-stat">
+            <p class="fs-label">Alertes critiques</p>
+            <p class="fs-value danger">{{ critiquesCount }}</p>
+          </div>
+          <div class="footer-stat">
+            <p class="fs-label">Taux stabilité</p>
+            <p class="fs-value success">{{ stabiliteRate }}%</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal nouveau patient -->
+<div *ngIf="showAdd" class="modal-overlay" (click)="showAdd = false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2 class="modal-title">Nouveau patient</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Prénom</label>
+        <input type="text" [(ngModel)]="newP.prenom" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom</label>
+        <input type="text" [(ngModel)]="newP.nom" class="form-input">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" [(ngModel)]="newP.email" class="form-input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe temporaire</label>
+      <input type="password" [(ngModel)]="newP.password" class="form-input">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" (click)="showAdd = false">Annuler</button>
+      <button class="btn-primary" (click)="addPatient()">
+        <span class="material-symbols-outlined">person_add</span>
+        Créer
+      </button>
+    </div>
+  </div>
+</div>

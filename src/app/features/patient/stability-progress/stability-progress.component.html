@@ -1,0 +1,217 @@
+<div class="page-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <span class="material-symbols-outlined">favorite</span>
+      </div>
+      <div>
+        <div class="brand-name">Aura</div>
+        <div class="brand-sub">Patient Space</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" (click)="goCheckin()">
+        <span class="material-symbols-outlined">home</span>
+        Accueil
+      </a>
+      <a class="nav-link" (click)="goJournal()">
+        <span class="material-symbols-outlined">menu_book</span>
+        Journal
+      </a>
+      <a class="nav-link active">
+        <span class="material-symbols-outlined">history</span>
+        Historique
+      </a>
+    </nav>
+    <div class="sidebar-footer" (click)="logout()">
+      <div class="avatar">{{ user?.prenom?.[0] }}{{ user?.nom?.[0] }}</div>
+      <div>
+        <p class="user-name">{{ user?.prenom }} {{ user?.nom }}</p>
+        <p class="user-role">Patient</p>
+      </div>
+      <span class="material-symbols-outlined logout-icon">logout</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="page-main">
+    <div class="content-wrap">
+
+      <!-- Header -->
+      <div class="page-header">
+        <h1 class="page-title">Historique</h1>
+        <p class="page-sub">
+          Votre parcours vers l'équilibre émotionnel et la clarté.
+        </p>
+      </div>
+
+      <!-- Loader -->
+      <div *ngIf="loading" class="loading-state">
+        <span class="material-symbols-outlined spin">refresh</span>
+        Chargement de vos données...
+      </div>
+
+      <div *ngIf="!loading">
+
+        <!-- Bento grid -->
+        <div class="bento-grid">
+
+          <!-- Score de stabilité -->
+          <div class="card score-card">
+            <h2 class="card-title">Score de stabilité</h2>
+            <div class="ring-wrap">
+              <svg viewBox="0 0 200 200" class="ring-svg">
+                <circle cx="100" cy="100" r="88"
+                        fill="transparent"
+                        stroke="#e8f8f2"
+                        stroke-width="14"/>
+                <circle cx="100" cy="100" r="88"
+                        fill="transparent"
+                        [attr.stroke]="scoreColor"
+                        stroke-width="14"
+                        stroke-linecap="round"
+                        [attr.stroke-dasharray]="circumference"
+                        [attr.stroke-dashoffset]="strokeOffset"/>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-value" [style.color]="scoreColor">
+                  {{ stabilityScore }}
+                </span>
+                <span class="ring-label">{{ scoreLabel }}</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <div class="score-meta-item">
+                <p class="meta-label">Semaine passée</p>
+                <p class="meta-value">{{ prevScore }}</p>
+              </div>
+              <div class="meta-divider"></div>
+              <div class="score-meta-item">
+                <p class="meta-label">Tendance</p>
+                <div class="meta-trend">
+                  <span class="material-symbols-outlined" style="font-size:18px">
+                    trending_up
+                  </span>
+                  +10%
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique humeur -->
+          <div class="card mood-card">
+            <div class="card-header">
+              <h2 class="card-title">Humeur — 7 jours</h2>
+              <span class="badge-7d">7 derniers jours</span>
+            </div>
+            <div class="mood-bars">
+              <div *ngFor="let c of last7; let i = index"
+                   class="mood-col">
+                <div class="mood-bar"
+                     [style.height]="getMoodHeight(c)"
+                     [style.background]="getMoodColor(c)">
+                </div>
+                <span class="mood-day">{{ getDayLabel(i) }}</span>
+              </div>
+              <!-- Compléter si moins de 7 -->
+              <div *ngFor="let x of getEmptyDays()"
+                   class="mood-col">
+                <div class="mood-bar"
+                     style="height:10%;background:#e8f8f2">
+                </div>
+                <span class="mood-day">—</span>
+              </div>
+            </div>
+            <div class="mood-insight">
+              <span class="material-symbols-outlined" style="font-size:18px;color:#1D9E75">
+                lightbulb
+              </span>
+              <p>Continuez à faire votre check-in chaque jour
+                 pour voir vos tendances.</p>
+            </div>
+          </div>
+
+          <!-- Sommeil -->
+          <div class="card stat-card">
+            <div class="stat-icon sleep-icon">
+              <span class="material-symbols-outlined">bedtime</span>
+            </div>
+            <div>
+              <h3 class="stat-title">Sommeil réparateur</h3>
+              <p class="stat-desc">
+                {{ sleepConsistency }}% de nuits dans la plage normale (6–9h)
+              </p>
+              <div class="stat-bar-wrap">
+                <div class="stat-bar sleep-bar"
+                     [style.width.%]="sleepConsistency"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Journal -->
+          <div class="card stat-card">
+            <div class="stat-icon journal-icon">
+              <span class="material-symbols-outlined">edit_note</span>
+            </div>
+            <div>
+              <h3 class="stat-title">Réflexion quotidienne</h3>
+              <p class="stat-desc">
+                {{ journalDays }} journaux écrits sur cette période
+              </p>
+              <div class="stat-bar-wrap">
+                <div class="stat-bar journal-bar"
+                     [style.width.%]="journalDays > 0 ? (journalDays / checkins.length * 100) : 0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historique détaillé -->
+          <div class="card history-card">
+            <h2 class="card-title" style="margin-bottom:16px">
+              Derniers check-ins
+            </h2>
+
+            <div *ngIf="!checkins.length" class="empty-state">
+              <span class="material-symbols-outlined">
+                sentiment_neutral
+              </span>
+              <p>Aucun check-in — commencez dès aujourd'hui !</p>
+            </div>
+
+            <div *ngFor="let c of checkins.slice(0, 7)"
+                 class="checkin-item">
+              <div class="checkin-mood"
+                   [style.background]="getMoodColor(c)"
+                   [style.color]="'#fff'">
+                {{ c.mood ?? '—' }}
+              </div>
+              <div class="checkin-info">
+                <p class="checkin-date">{{ formatDate(c.createdAt) }}</p>
+                <p class="checkin-meta">
+                  Sommeil {{ c.sleep }}h · Énergie {{ c.energy }}
+                </p>
+              </div>
+              <span class="checkin-badge"
+                    [style]="riskStyle(c.nlpAnalysis?.finalRiskLevel || 0)">
+                {{ riskLabel(c.nlpAnalysis?.finalRiskLevel || 0) }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Crisis button -->
+        <div class="crisis-wrap">
+          <button class="crisis-btn">
+            <span class="material-symbols-outlined">emergency</span>
+            Support de crise
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>

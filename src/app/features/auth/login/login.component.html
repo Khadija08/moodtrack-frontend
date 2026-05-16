@@ -1,0 +1,101 @@
+<div class="login-page">
+
+  <!-- Côté gauche -->
+  <div class="login-left">
+    <div class="login-left-content">
+      <h1>Aura</h1>
+      <p>Plateforme intelligente de suivi bipolaire</p>
+      <div class="features">
+        <div class="feature-item">
+          <span class="material-symbols-outlined">psychology</span>
+          <span>Analyse NLP des journaux patients</span>
+        </div>
+        <div class="feature-item">
+          <span class="material-symbols-outlined">notifications_active</span>
+          <span>Alertes cliniques en temps réel</span>
+        </div>
+        <div class="feature-item">
+          <span class="material-symbols-outlined">timeline</span>
+          <span>Prédiction de rechute bipolaire</span>
+        </div>
+        <div class="feature-item">
+          <span class="material-symbols-outlined">shield</span>
+          <span>Données chiffrées et sécurisées</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Côté droit -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <div class="login-header">
+        <h2>Connexion</h2>
+        <p>Accédez à votre espace MoodTrack</p>
+      </div>
+
+      <!-- Erreur -->
+      <div *ngIf="error" class="error-banner">
+        <span class="material-symbols-outlined">error</span> {{ error }}
+      </div>
+
+      <form (ngSubmit)="login()" #f="ngForm">
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label">Adresse email</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-outlined input-icon">mail</span>
+            <input type="email" [(ngModel)]="email" name="email" required
+                   class="form-input" placeholder="votre@email.com">
+          </div>
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-outlined input-icon">lock</span>
+            <input [type]="showPwd ? 'text' : 'password'"
+                   [(ngModel)]="password" name="password" required
+                   class="form-input" placeholder="••••••••">
+            <button type="button" class="pwd-toggle" (click)="showPwd=!showPwd">
+              <span class="material-symbols-outlined">
+                {{ showPwd ? 'visibility_off' : 'visibility' }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rôle -->
+        <div class="role-selector">
+          <button type="button" class="role-btn"
+                  [class.selected]="role==='psychologue'"
+                  (click)="role='psychologue'">
+            <span class="material-symbols-outlined">stethoscope</span>
+            Psychologue
+          </button>
+          <button type="button" class="role-btn"
+                  [class.selected]="role==='patient'"
+                  (click)="role='patient'">
+            <span class="material-symbols-outlined">person</span>
+            Patient
+          </button>
+        </div>
+
+        <!-- Bouton -->
+        <button type="submit" class="submit-btn" [disabled]="loading">
+          <span *ngIf="loading" class="spinner"></span>
+          {{ loading ? 'Connexion...' : 'Se connecter' }}
+        </button>
+
+      </form>
+
+      <p class="login-footer">
+        Première connexion ? Demandez vos identifiants à votre psychologue.
+      </p>
+
+    </div>
+  </div>
+</div>

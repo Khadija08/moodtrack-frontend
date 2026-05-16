@@ -1,0 +1,165 @@
+<div class="page-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <span class="material-symbols-outlined">favorite</span>
+      </div>
+      <div>
+        <div class="brand-name">Aura</div>
+        <div class="brand-sub">Patient Space</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-link" (click)="goCheckin()">
+        <span class="material-symbols-outlined">home</span>
+        Accueil
+      </a>
+      <a class="nav-link active">
+        <span class="material-symbols-outlined">menu_book</span>
+        Journal
+      </a>
+      <a class="nav-link" (click)="goHistory()">
+        <span class="material-symbols-outlined">history</span>
+        Historique
+      </a>
+    </nav>
+
+    <div class="sidebar-footer" (click)="logout()">
+      <div class="avatar">{{ user?.prenom?.[0] }}{{ user?.nom?.[0] }}</div>
+      <div>
+        <p class="user-name">{{ user?.prenom }} {{ user?.nom }}</p>
+        <p class="user-role">Patient</p>
+      </div>
+      <span class="material-symbols-outlined logout-icon">logout</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="page-main">
+    <div class="content-wrap">
+
+      <!-- Header -->
+      <div class="page-header">
+        <div>
+          <p class="page-date">{{ todayLabel }}</p>
+          <h1 class="page-title">Journal personnel</h1>
+          <p class="page-sub">
+            Exprimez-vous librement — votre journal est analysé
+            pour vous protéger.
+          </p>
+        </div>
+        <div class="safety-badge">
+          <span class="safety-dot"></span>
+          Safety Monitor Active
+        </div>
+      </div>
+
+      <!-- NLP Result chips -->
+      <div *ngIf="result" class="result-chips">
+        <div class="chip chip-green">
+          <span class="material-symbols-outlined">psychology</span>
+          État détecté : {{ result.primaryState }}
+        </div>
+        <div *ngIf="result.needsAlert" class="chip chip-red">
+          <span class="material-symbols-outlined">warning</span>
+          Risque détecté — Psy alerté
+        </div>
+      </div>
+
+      <!-- Writing area -->
+      <div class="journal-card">
+        <div class="journal-header">
+          <div class="journal-header-left">
+            <span class="material-symbols-outlined journal-icon">edit_note</span>
+            <span class="journal-title">Réflexion du soir</span>
+          </div>
+          <span class="word-count">{{ wordCount }} mots</span>
+        </div>
+
+        <textarea
+          [(ngModel)]="journalText"
+          name="journal"
+          class="journal-textarea"
+          placeholder="Écrivez vos pensées ici... Comment s'est passée votre journée ?">
+        </textarea>
+
+        <!-- Tags -->
+        <div class="tags-section">
+          <div class="tags-label">
+            <span class="material-symbols-outlined" style="font-size:16px">
+              sell
+            </span>
+            Tags
+          </div>
+          <div class="tags-row">
+            <button *ngFor="let t of availableTags"
+                    type="button"
+                    class="tag-btn"
+                    [class.tag-selected]="tags.includes(t)"
+                    (click)="toggleTag(t)">
+              {{ t }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt IA + Mood Pulse -->
+      <div class="bento-row">
+        <div class="bento-card bento-prompt">
+          <div class="bento-icon">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <div>
+            <p class="bento-title">Prompt IA du jour</p>
+            <p class="bento-text">"{{ currentPrompt }}"</p>
+          </div>
+        </div>
+        <div class="bento-card bento-pulse">
+          <div class="bento-icon pulse-icon">
+            <span class="material-symbols-outlined">trending_up</span>
+          </div>
+          <div>
+            <p class="bento-title">Weekly Mood Pulse</p>
+            <p class="bento-text">
+              Continuez à écrire chaque jour pour obtenir vos insights.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- NLP signals après soumission -->
+      <div *ngIf="result && result.riskSignals?.length" class="signals-card">
+        <p class="signals-title">Signaux détectés dans votre journal</p>
+        <div *ngFor="let s of result.riskSignals" class="signal signal-risk">
+          <span class="material-symbols-outlined" style="font-size:14px">error</span>
+          {{ s }}
+        </div>
+      </div>
+
+      <div *ngIf="result && result.protectiveSignals?.length"
+           class="signals-card">
+        <p class="signals-title">Signaux positifs</p>
+        <div *ngFor="let s of result.protectiveSignals"
+             class="signal signal-protect">
+          <span class="material-symbols-outlined" style="font-size:14px">
+            check_circle
+          </span>
+          {{ s }}
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button class="submit-btn"
+              (click)="submit()"
+              [disabled]="!canSubmit">
+        <span *ngIf="loading" class="spinner"></span>
+        <span *ngIf="!loading" class="material-symbols-outlined">check</span>
+        {{ loading ? 'Analyse en cours...' : 'Sauvegarder le journal' }}
+      </button>
+
+    </div>
+  </main>
+</div>

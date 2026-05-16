@@ -1,0 +1,166 @@
+<div class="dash-app">
+
+  <!-- Sidebar composant -->
+  <app-sidebar
+    activePage="dashboard"
+    [nonLuesCount]="nonLuesCount">
+  </app-sidebar>
+
+  <!-- Main -->
+  <main class="dash-main">
+
+    <!-- Header -->
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-greeting">
+          Bonjour, Dr. {{ user?.prenom }} {{ user?.nom }}
+        </h1>
+        <p class="dash-sub">Aperçu clinique du {{ todayLabel }}</p>
+      </div>
+      <button class="btn-primary" (click)="showAddPatient = true">
+        <span class="material-symbols-outlined">person_add</span>
+        Nouveau patient
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" *ngIf="stats">
+      <div class="stat-card">
+        <p class="stat-label">Patients actifs</p>
+        <p class="stat-value">{{ stats.totalPatients }}</p>
+      </div>
+      <div class="stat-card stat-ok">
+        <p class="stat-label">Stables</p>
+        <p class="stat-value">{{ stats.patientsStables }}</p>
+      </div>
+      <div class="stat-card stat-danger">
+        <p class="stat-label">Critiques</p>
+        <p class="stat-value">{{ stats.patientsCritiques }}</p>
+      </div>
+      <div class="stat-card stat-warn">
+        <p class="stat-label">Alertes non lues</p>
+        <p class="stat-value">{{ stats.alertesNonLues }}</p>
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+
+      <!-- Liste patients -->
+      <section class="glass-card patients-section">
+        <div class="section-header">
+          <h2 class="section-title">Registre des patients</h2>
+          <button class="btn-outline" (click)="goPatients()">Voir tout</button>
+        </div>
+
+        <div class="table-head">
+          <span>Patient</span>
+          <span>État</span>
+          <span>Humeur</span>
+          <span>Sommeil</span>
+          <span></span>
+        </div>
+
+        <div *ngFor="let p of patients"
+             class="patient-row"
+             (click)="openPatient(p.id)">
+          <div class="patient-info">
+            <div class="avatar">{{ p.prenom?.[0] }}{{ p.nom?.[0] }}</div>
+            <div>
+              <p class="p-name">{{ p.prenom }} {{ p.nom }}</p>
+              <p class="p-sub">{{ formatDate(p.lastCheckin) }}</p>
+            </div>
+          </div>
+          <span [class]="riskClass(p.riskLevel, p.maniaAlert)">
+            {{ riskLabel(p.riskLevel, p.maniaAlert) }}
+          </span>
+          <span class="metric"
+            [style.color]="p.mood <= 3 ? '#E24B4A' :
+                           p.mood <= 5 ? '#BA7517' : '#071e27'">
+            {{ p.mood ?? '—' }}/10
+          </span>
+          <span class="metric"
+            [style.color]="p.sleep < 4 ? '#E24B4A' : '#071e27'">
+            {{ p.sleep ? p.sleep + 'h' : '—' }}
+          </span>
+          <span class="material-symbols-outlined action-icon">bar_chart</span>
+        </div>
+
+        <div *ngIf="!patients.length" class="empty-state">
+          <span class="material-symbols-outlined">people</span>
+          <p>Aucun patient — créez le premier</p>
+        </div>
+      </section>
+
+      <!-- Alertes -->
+      <section class="glass-card alertes-section">
+        <div class="section-header">
+          <h2 class="section-title">Centre d'alertes</h2>
+          <span *ngIf="stats?.alertesNonLues" class="badge-count">
+            {{ stats.alertesNonLues }} non lues
+          </span>
+        </div>
+
+        <div *ngIf="!alertes.length" class="empty-state">
+          <span class="material-symbols-outlined" style="color:#1D9E75">
+            shield
+          </span>
+          <p>Aucune alerte active</p>
+        </div>
+
+        <div *ngFor="let a of alertes" class="alerte-item">
+          <div class="alerte-dot"
+               [style.background]="alerteDotColor(a.level)">
+          </div>
+          <div class="alerte-content">
+            <p class="alerte-title">{{ alerteLabel(a.type) }}</p>
+            <p class="alerte-patient">
+              {{ a.patientId?.prenom }} {{ a.patientId?.nom }}
+            </p>
+            <p class="alerte-msg">{{ a.message }}</p>
+            <p class="alerte-date">{{ formatDate(a.createdAt) }}</p>
+          </div>
+          <button *ngIf="!a.lu" class="btn-lu" (click)="markLu(a)">
+            <span class="material-symbols-outlined">check</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal nouveau patient -->
+<div *ngIf="showAddPatient" class="modal-overlay"
+     (click)="showAddPatient = false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2 class="modal-title">Nouveau patient</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Prénom</label>
+        <input type="text" [(ngModel)]="newP.prenom" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom</label>
+        <input type="text" [(ngModel)]="newP.nom" class="form-input">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" [(ngModel)]="newP.email" class="form-input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe temporaire</label>
+      <input type="password" [(ngModel)]="newP.password" class="form-input">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" (click)="showAddPatient = false">
+        Annuler
+      </button>
+      <button class="btn-primary" (click)="addPatient()">
+        <span class="material-symbols-outlined">person_add</span>
+        Créer le patient
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,167 @@
+<div class="page-layout">
+
+  <!-- Sidebar composant -->
+  <app-sidebar
+    activePage="dashboard"
+    [nonLuesCount]="nonLuesCount">
+  </app-sidebar>
+  <!-- Main -->
+  <main class="page-main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Centre d'alertes</h1>
+        <p class="page-sub">
+          Surveillez et gérez les alertes cliniques en temps réel.
+        </p>
+      </div>
+      <button *ngIf="nonLuesCount > 0"
+              class="btn-mark-all"
+              (click)="markAllLu()">
+        <span class="material-symbols-outlined">done_all</span>
+        Tout marquer comme lu
+      </button>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card stat-urgence">
+        <span class="material-symbols-outlined stat-icon">emergency</span>
+        <div>
+          <p class="stat-num">{{ urgenceCount }}</p>
+          <p class="stat-label">Urgences</p>
+        </div>
+      </div>
+      <div class="stat-card stat-important">
+        <span class="material-symbols-outlined stat-icon">bolt</span>
+        <div>
+          <p class="stat-num">{{ importantCount }}</p>
+          <p class="stat-label">Importantes</p>
+        </div>
+      </div>
+      <div class="stat-card stat-attention">
+        <span class="material-symbols-outlined stat-icon">info</span>
+        <div>
+          <p class="stat-num">{{ attentionCount }}</p>
+          <p class="stat-label">Attention</p>
+        </div>
+      </div>
+      <div class="stat-card stat-total">
+        <span class="material-symbols-outlined stat-icon">notifications</span>
+        <div>
+          <p class="stat-num">{{ nonLuesCount }}</p>
+          <p class="stat-label">Non lues</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filters-row">
+      <button class="filter-btn"
+              [class.f-active]="filterLevel === 'all'"
+              (click)="filterLevel = 'all'">
+        Toutes
+      </button>
+      <button class="filter-btn"
+              [class.f-urgence]="filterLevel === 'urgence'"
+              (click)="filterLevel = 'urgence'">
+        🔴 Urgences
+      </button>
+      <button class="filter-btn"
+              [class.f-important]="filterLevel === 'important'"
+              (click)="filterLevel = 'important'">
+        🟠 Importantes
+      </button>
+      <button class="filter-btn"
+              [class.f-attention]="filterLevel === 'attention'"
+              (click)="filterLevel = 'attention'">
+        🟡 Attention
+      </button>
+    </div>
+
+    <!-- Loader -->
+    <div *ngIf="loading" class="loading-state">
+      <span class="material-symbols-outlined spin">refresh</span>
+      Chargement...
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!loading && !filtered.length" class="empty-state">
+      <span class="material-symbols-outlined">shield</span>
+      <p>Aucune alerte — tous vos patients sont stables.</p>
+    </div>
+
+    <!-- Alertes list -->
+    <div *ngIf="!loading && filtered.length" class="alertes-list">
+
+      <div *ngFor="let a of filtered"
+           class="alerte-card"
+           [class.alerte-unread]="!a.lu"
+           [class.alerte-urgence]="a.level === 'urgence'">
+
+        <!-- Left dot -->
+        <div class="alerte-dot"
+             [style.background]="dotColor(a.level)">
+        </div>
+
+        <!-- Icon -->
+        <div class="alerte-icon-wrap"
+             [style.background]="a.level === 'urgence' ? '#FCEBEB' :
+                                  a.level === 'important' ? '#FAEEDA' :
+                                  '#E6F1FB'">
+          <span class="material-symbols-outlined"
+                [style.color]="dotColor(a.level)">
+            {{ alerteIcon(a.type) }}
+          </span>
+        </div>
+
+        <!-- Content -->
+        <div class="alerte-content">
+          <div class="alerte-top">
+            <span class="alerte-level-badge"
+                  [style]="levelStyle(a.level)">
+              {{ levelLabel(a.level) }}
+            </span>
+            <span *ngIf="!a.lu" class="unread-dot"></span>
+          </div>
+          <p class="alerte-type">{{ alerteLabel(a.type) }}</p>
+          <p class="alerte-patient"
+             (click)="openPatient(a.patientId?._id)">
+            <span class="material-symbols-outlined"
+                  style="font-size:14px">person</span>
+            {{ a.patientId?.prenom }} {{ a.patientId?.nom }}
+          </p>
+          <p class="alerte-message">{{ a.message }}</p>
+          <p class="alerte-date">
+            <span class="material-symbols-outlined"
+                  style="font-size:13px">schedule</span>
+            {{ formatDate(a.createdAt) }}
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="alerte-actions">
+          <button class="btn-patient"
+                  (click)="openPatient(a.patientId?._id)">
+            <span class="material-symbols-outlined">person</span>
+            Voir patient
+          </button>
+          <button *ngIf="!a.lu"
+                  class="btn-lu"
+                  (click)="markLu(a)">
+            <span class="material-symbols-outlined">check</span>
+            Marquer lu
+          </button>
+          <span *ngIf="a.lu" class="badge-lu">
+            <span class="material-symbols-outlined"
+                  style="font-size:14px">check_circle</span>
+            Lu
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>

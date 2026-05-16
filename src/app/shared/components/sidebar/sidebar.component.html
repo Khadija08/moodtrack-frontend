@@ -1,0 +1,52 @@
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo-row">
+      <div class="brand-icon">
+        <span class="material-symbols-outlined">psychology</span>
+      </div>
+      <div>
+        <div class="brand-name">Aura Clinical</div>
+        <div class="brand-sub">AI Sanctuary</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-link"
+       [class.active]="activePage === 'dashboard'"
+       (click)="goDashboard()">
+      <span class="material-symbols-outlined">dashboard</span>
+      Dashboard
+    </a>
+    <a class="nav-link"
+       [class.active]="activePage === 'patients'"
+       (click)="goPatients()">
+      <span class="material-symbols-outlined">people</span>
+      Patients
+    </a>
+    <a class="nav-link"
+       [class.active]="activePage === 'alertes'"
+       (click)="goAlertes()">
+      <span class="material-symbols-outlined">warning</span>
+      Alertes
+      <span *ngIf="nonLuesCount > 0" class="badge-notif">
+        {{ nonLuesCount }}
+      </span>
+    </a>
+    <a class="nav-link"
+       [class.active]="activePage === 'medications'"
+       (click)="goMedications()">
+      <span class="material-symbols-outlined">medication</span>
+      Médicaments
+    </a>
+  </nav>
+
+  <div class="sidebar-footer" (click)="logout()">
+    <div class="avatar">{{ initiales }}</div>
+    <div>
+      <p class="user-name">Dr. {{ user?.nom }}</p>
+      <p class="user-role">Psychologue</p>
+    </div>
+    <span class="material-symbols-outlined logout-icon">logout</span>
+  </div>
+</aside>
